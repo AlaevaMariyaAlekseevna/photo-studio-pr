@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<h1 class="text-center mb-4 slogan">Создаём образы, которые остаются с вами</h1>
+
+<!-- Слайдер Bootstrap: 3 слайда -->
+<div id="heroSlider" class="carousel slide" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="0" class="active"></button>
+    <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="1"></button>
+    <button type="button" data-bs-target="#heroSlider" data-bs-slide-to="2"></button>
+  </div>
+
+  <div class="carousel-inner rounded">
+    <div class="carousel-item active">
+      <img src="/img/slide1.jpg" class="d-block w-100 slider-img" alt="Портретная съёмка">
+      <div class="carousel-caption">
+        <h3>Портретная съёмка</h3>
+        <p>Подчеркнём вашу индивидуальность</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="/img/slide2.jpg" class="d-block w-100 slider-img" alt="Семейная фотосессия">
+      <div class="carousel-caption">
+        <h3>Семейные истории</h3>
+        <p>Тёплые моменты для всей семьи</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="/img/slide3.jpg" class="d-block w-100 slider-img" alt="Предметная съёмка">
+      <div class="carousel-caption">
+        <h3>Предметная и коммерческая</h3>
+        <p>Фотографии, которые продают</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroSlider" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroSlider" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<div class="text-center mt-4">
+  <a href="/catalog" class="btn btn-dark btn-lg">Забронировать съёмку</a>
+</div>
+
+<section class="mt-5 p-4 bg-light rounded">
+  <p class="mb-0 text-center">
+    Photo Studio — пространство, где рождаются образы.
+    Наша светлая и современная студия создана для комфортных и продуктивных съёмок.
+    Мы предлагаем профессиональное оборудование, уютную атмосферу и помощь в организации процесса.
+    Идеальное место для портретов, семейных историй, предметной и коммерческой фотографии.
+  </p>
+</section>
+
+<%- include('partials/footer') %>
