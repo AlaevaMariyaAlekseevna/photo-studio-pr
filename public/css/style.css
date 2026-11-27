@@ -16,14 +16,12 @@ body {
     letter-spacing: 3px;
   }
   
-  /* Placeholder, если картинок слайдов пока нет */
   .slider-img {
     height: 480px;
     object-fit: cover;
     background: #6c757d;
   }
   
-  /* Активная ссылка меню */
   .nav-link.active {
     font-weight: 700;
     border-bottom: 2px solid #e6007e;

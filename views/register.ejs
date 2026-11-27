@@ -1,5 +1,25 @@
 <%- include('partials/header') %>
 
-
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="text-center mb-4">Регистрация</h2>
+    <form action="/register" method="POST" class="bg-light rounded-4 p-4">
+      <div class="row g-3">
+        <div class="col-md-4"><input name="name" class="form-control" placeholder="Имя*" required></div>
+        <div class="col-md-4"><input name="surname" class="form-control" placeholder="Фамилия*" required></div>
+        <div class="col-md-4"><input name="patronymic" class="form-control" placeholder="Отчество"></div>
+        <div class="col-md-6"><input name="login" class="form-control" placeholder="Логин*" required></div>
+        <div class="col-md-6"><input name="email" type="email" class="form-control" placeholder="Email*" required></div>
+        <div class="col-md-6"><input name="password" type="password" class="form-control" placeholder="Пароль*" required></div>
+        <div class="col-md-6"><input name="password_repeat" type="password" class="form-control" placeholder="Повтор пароля*" required></div>
+      </div>
+      <div class="form-check mt-3">
+        <input class="form-check-input" type="checkbox" id="rules" required>
+        <label class="form-check-label" for="rules">Согласен с правилами</label>
+      </div>
+      <button class="btn btn-dark w-100 mt-3">Зарегистрироваться</button>
+    </form>
+  </div>
+</div>
 
 <%- include('partials/footer') %>
