@@ -2,19 +2,73 @@
 
 <div class="row justify-content-center">
   <div class="col-md-5">
-    <h2 class="text-center mb-4">Авторизация</h2>
-    <form action="/login" method="POST" class="bg-light rounded-4 p-4">
+    <h1 class="mb-4 text-center">Авторизация</h1>
+
+    <form id="loginForm" class="p-4 border rounded" novalidate>
       <div class="mb-3">
         <label class="form-label">Логин</label>
         <input type="text" name="login" class="form-control" required>
+        <div class="invalid-feedback" data-error="login"></div>
       </div>
+
       <div class="mb-3">
         <label class="form-label">Пароль</label>
         <input type="password" name="password" class="form-control" required>
+        <div class="invalid-feedback" data-error="password"></div>
       </div>
-      <button class="btn btn-dark w-100">Войти</button>
+
+      <div class="alert alert-danger d-none" data-error="form"></div>
+      <div class="alert alert-success d-none" data-success></div>
+
+      <button type="submit" class="btn btn-dark w-100">Войти</button>
     </form>
   </div>
 </div>
+
+<script>
+const form = document.getElementById('loginForm');
+
+function clearErrors() {
+  form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+  form.querySelectorAll('[data-error]').forEach(el => {
+    el.textContent = '';
+    el.classList.add('d-none');
+  });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearErrors();
+
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  const res = await fetch('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const json = await res.json();
+
+  if (json.ok) {
+    const success = form.querySelector('[data-success]');
+    success.textContent = json.message;
+    success.classList.remove('d-none');
+    setTimeout(() => { window.location.href = json.redirect || '/'; }, 700);
+    return;
+  }
+
+  Object.entries(json.errors).forEach(([field, msg]) => {
+    const input = form.querySelector(`[name="${field}"]`);
+    const box = form.querySelector(`[data-error="${field}"]`);
+    if (field === 'form') {
+      box.textContent = msg;
+      box.classList.remove('d-none');
+      return;
+    }
+    if (input) input.classList.add('is-invalid');
+    if (box) { box.textContent = msg; box.classList.remove('d-none'); }
+  });
+});
+</script>
 
 <%- include('partials/footer') %>

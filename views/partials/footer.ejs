@@ -4,7 +4,7 @@
   <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
 
     <a href="/" class="d-flex align-items-center text-decoration-none text-dark">
-      <img src="/img/logo.png" alt="PHOTO STUDIO" width="40" height="40" class="me-2"></a>
+      <img src="/img/logo.png" alt="PHOTO STUDIO" width="80" height="40" class="me-2"></a>
 
     <small class="text-muted">График работы: пн–вс 10:00 – 22:00</small>
 
@@ -18,5 +18,15 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      const res = await fetch('/auth/logout', { method: 'POST' });
+      const json = await res.json();
+      if (json.ok) window.location.href = json.redirect || '/';
+    });
+  }
+  </script>
 </body>
 </html>
