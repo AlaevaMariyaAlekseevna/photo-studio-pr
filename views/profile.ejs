@@ -1,0 +1,100 @@
+<%- include('partials/header') %>
+
+<h1 class="mb-4">Личный кабинет</h1>
+
+<div class="row g-4">
+  <!-- Левая колонка: данные пользователя -->
+  <div class="col-lg-4">
+    <div class="border rounded p-4">
+      <h5 class="mb-3">Профиль</h5>
+      <p class="mb-1"><strong><%= user.name %> <%= user.surname %></strong></p>
+      <p class="mb-1 text-muted">Логин: <%= user.login %></p>
+      <p class="mb-0 text-muted">Email: <%= user.email %></p>
+    </div>
+  </div>
+
+  <!-- Правая колонка: заказы -->
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Мои заказы</h5>
+      <span class="text-muted small">Всего: <%= orders.length %></span>
+    </div>
+
+    <% if (!orders.length) { %>
+      <div class="alert alert-light border">
+        Заказов пока нет. <a href="/catalog" class="alert-link">Перейти в каталог</a>
+      </div>
+    <% } else { %>
+      <div class="list-group">
+        <% orders.forEach(o => { %>
+          <div class="list-group-item order-row" data-id="<%= o.id %>">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <div class="fw-semibold">Заказ №<%= o.id %></div>
+                <div class="text-muted small">
+                  <%= new Date(o.created_at).toLocaleString('ru-RU') %>
+                </div>
+              </div>
+              <div class="text-end">
+                <span class="badge
+                  <%= o.status === 'new' ? 'bg-primary' :
+                      o.status === 'confirmed' ? 'bg-success' : 'bg-secondary' %>">
+                  <%= o.status === 'new' ? 'Новый' :
+                      o.status === 'confirmed' ? 'Подтверждён' : 'Отменён' %>
+                </span>
+                <div class="price fw-semibold mt-1">
+                  <%= Number(o.total).toLocaleString('ru-RU') %> ₽
+                </div>
+              </div>
+            </div>
+
+            <ul class="list-unstyled small mb-2">
+              <% o.items.forEach(i => { %>
+                <li>
+                  <%= i.name_snapshot %> — <%= i.qty %> шт.
+                  <span class="text-muted">× <%= Number(i.price_snapshot).toLocaleString('ru-RU') %> ₽</span>
+                </li>
+              <% }); %>
+            </ul>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted small">
+                Товаров: <strong><%= o.itemsCount %></strong> шт.
+              </span>
+              <div class="d-flex gap-2">
+                <a href="/orders/<%= o.id %>" class="btn btn-outline-dark btn-sm">Подробнее</a>
+                <% if (o.status === 'new') { %>
+                  <button class="btn btn-outline-danger btn-sm" data-action="delete-order">
+                    Удалить
+                  </button>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('[data-action="delete-order"]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (!confirm('Удалить этот заказ?')) return;
+
+    const row = btn.closest('.order-row');
+    const id = row.dataset.id;
+
+    const res = await fetch(`/profile/orders/${id}/delete`, { method: 'POST' });
+    const json = await res.json();
+
+    if (json.ok) {
+      row.remove();
+    } else {
+      alert(json.error || 'Не удалось удалить заказ');
+    }
+  });
+});
+</script>
+
+<%- include('partials/footer') %>

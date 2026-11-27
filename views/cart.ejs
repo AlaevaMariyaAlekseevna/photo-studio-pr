@@ -1,0 +1,201 @@
+<%- include('partials/header') %>
+
+<h1 class="mb-4">Корзина</h1>
+
+<% if (!items.length) { %>
+  <div class="alert alert-light border">Корзина пуста. <a href="/catalog" class="alert-link">Перейти в каталог</a></div>
+<% } else { %>
+
+  <div class="row g-4">
+    <!-- Список товаров -->
+    <div class="col-lg-8">
+      <table class="table align-middle cart-table">
+        <thead>
+          <tr class="text-muted small text-uppercase">
+            <th>Товар</th>
+            <th class="text-center" style="width:160px">Количество</th>
+            <th class="text-end" style="width:130px">Сумма</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% items.forEach(i => { %>
+            <tr data-id="<%= i.product.id %>">
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="<%= i.product.image %>" alt="<%= i.product.name %>"
+                       class="cart-thumb"
+                       onerror="this.src='https://placehold.co/80x60?text=Photo'">
+                  <div>
+                    <a href="/catalog/<%= i.product.id %>" class="text-dark text-decoration-none fw-semibold">
+                      <%= i.product.name %>
+                    </a>
+                    <div class="text-muted small"><%= i.product.price.toLocaleString('ru-RU') %> ₽ / шт.</div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-center">
+                <div class="input-group input-group-sm justify-content-center qty-block">
+                  <button class="btn btn-outline-secondary" data-action="dec">−</button>
+                  <input type="text" class="form-control text-center qty-input"
+                         value="<%= i.qty %>" data-max="<%= i.product.stock %>" readonly>
+                  <button class="btn btn-outline-secondary" data-action="inc">+</button>
+                </div>
+              </td>
+              <td class="text-end price subtotal"><%= i.subtotal.toLocaleString('ru-RU') %> ₽</td>
+              <td class="text-end">
+                <button class="btn btn-link text-danger p-0" data-action="remove">Удалить</button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Итог и оформление -->
+    <div class="col-lg-4">
+      <div class="border rounded p-4">
+        <h5 class="mb-3">Итого</h5>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Товары (шт.)</span>
+          <span id="cartCountText"><%= cartCount %></span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-muted">Доставка</span>
+          <span>Бесплатно</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between mb-3 fs-5">
+          <strong>К оплате</strong>
+          <strong class="price" id="cartTotal"><%= total.toLocaleString('ru-RU') %> ₽</strong>
+        </div>
+
+        <% if (!user) { %>
+          <a href="/auth/login" class="btn btn-dark w-100">Войти для оформления</a>
+        <% } else { %>
+          <button id="checkoutBtn" class="btn btn-dark w-100">Сформировать заказ</button>
+        <% } %>
+
+        <p class="text-muted small mt-3 mb-0">
+          Нажимая кнопку, вы соглашаетесь с условиями обработки персональных данных.
+        </p>
+
+        <div class="alert alert-danger d-none mt-3" data-error="form"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения паролем -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="checkoutForm">
+          <div class="modal-header">
+            <h5 class="modal-title">Подтвердите заказ</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p class="text-muted mb-3">Введите пароль для подтверждения заказа.</p>
+            <input type="password" name="password" class="form-control" required>
+            <div class="invalid-feedback" data-error="password"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+            <button type="submit" class="btn btn-dark">Сформировать заказ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<% } %>
+
+<script>
+/* ---------- Общая функция запроса ---------- */
+async function postJSON(url, body = {}) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+/* ---------- Изменение количества и удаление ---------- */
+document.querySelectorAll('.cart-table tbody tr').forEach(row => {
+  const id = row.dataset.id;
+  const qtyInput = row.querySelector('.qty-input');
+
+  row.querySelector('[data-action="inc"]').addEventListener('click', async () => {
+    const json = await postJSON(`/cart/update/${id}`, { delta: 1 });
+    if (!json.ok) return alert(json.error || 'Ошибка');
+    qtyInput.value = json.qty;
+    row.querySelector('.subtotal').textContent = json.subtotal.toLocaleString('ru-RU') + ' ₽';
+    recalcTotal();
+    updateCartCount(json.cartCount);
+  });
+
+  row.querySelector('[data-action="dec"]').addEventListener('click', async () => {
+    const json = await postJSON(`/cart/update/${id}`, { delta: -1 });
+    if (!json.ok) return alert(json.error || 'Ошибка');
+    if (json.removed) return location.reload();
+    qtyInput.value = json.qty;
+    row.querySelector('.subtotal').textContent = json.subtotal.toLocaleString('ru-RU') + ' ₽';
+    recalcTotal();
+    updateCartCount(json.cartCount);
+  });
+
+  row.querySelector('[data-action="remove"]').addEventListener('click', async () => {
+    const json = await postJSON(`/cart/remove/${id}`);
+    if (json.ok) location.reload();
+  });
+});
+
+function recalcTotal() {
+  let sum = 0;
+  document.querySelectorAll('.subtotal').forEach(el => {
+    sum += Number(el.textContent.replace(/[^\d]/g, ''));
+  });
+  document.getElementById('cartTotal').textContent = sum.toLocaleString('ru-RU') + ' ₽';
+}
+function updateCartCount(n) {
+  const el = document.getElementById('cartCountText');
+  if (el) el.textContent = n;
+  const badge = document.querySelector('.cart-badge');
+  if (badge) badge.textContent = n;
+}
+
+/* ---------- Оформление заказа ---------- */
+const checkoutBtn = document.getElementById('checkoutBtn');
+const modalEl = document.getElementById('checkoutModal');
+if (checkoutBtn) {
+  const modal = new bootstrap.Modal(modalEl);
+  const form = document.getElementById('checkoutForm');
+
+  checkoutBtn.addEventListener('click', () => {
+    form.reset();
+    form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    form.querySelector('[data-error="password"]').textContent = '';
+    modal.show();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = form.password.value;
+
+    const json = await postJSON('/cart/checkout', { password });
+
+    if (json.ok) {
+      modal.hide();
+      window.location.href = `/orders/${json.orderId}?success=1`;
+      return;
+    }
+
+    const box = form.querySelector('[data-error="password"]');
+    form.password.classList.add('is-invalid');
+    box.textContent = json.error || 'Ошибка';
+  });
+}
+</script>
+
+<%- include('partials/footer') %>
