@@ -1,28 +1,38 @@
 body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  
-  main { flex: 1; }
-  
-  .slogan {
-    font-weight: 300;
-    letter-spacing: 2px;
-  }
-  
-  .brand-text {
-    font-weight: 600;
-    letter-spacing: 3px;
-  }
-  
-  .slider-img {
-    height: 480px;
-    object-fit: cover;
-    background: #6c757d;
-  }
-  
-  .nav-link.active {
-    font-weight: 700;
-    border-bottom: 2px solid #e6007e;
-  }
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+.slogan {
+  font-weight: 300;
+  letter-spacing: 2px;
+}
+
+.brand-text {
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.slider-img {
+  height: 480px;
+  object-fit: cover;
+  background: #6c757d;
+}
+
+.nav-link.active {
+  font-weight: 700;
+  border-bottom: 2px solid #e6007e;
+}
+
+.product-card {
+  transition: box-shadow .15s ease;
+}
+
+.product-card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}

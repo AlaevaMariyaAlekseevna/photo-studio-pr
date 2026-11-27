@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">Главная</a></li>
+    <li class="breadcrumb-item"><a href="/catalog">Каталог</a></li>
+    <li class="breadcrumb-item active"><%= product.name %></li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Фото -->
+  <div class="col-md-5">
+    <img src="<%= product.image || '/img/no-image.png' %>"
+         alt="<%= product.name %>"
+         class="img-fluid rounded border"
+         style="width:100%; height:400px; object-fit:contain; background:#f8f9fa;">
+  </div>
+
+  <!-- Информация -->
+  <div class="col-md-7">
+    <h1 class="h3 mb-2"><%= product.name %></h1>
+    <p class="text-muted mb-3"><%= product.category_label %></p>
+
+    <p class="h4 fw-bold mb-4">
+      <%= Number(product.price).toLocaleString('ru-RU') %> ₽
+    </p>
+
+    <h5 class="mb-2">Характеристики</h5>
+    <table class="table table-sm table-bordered mb-4">
+      <tbody>
+        <tr><th class="w-50">Страна-производитель</th><td><%= product.country || '—' %></td></tr>
+        <tr><th>Год выпуска</th><td><%= product.year || '—' %></td></tr>
+        <tr><th>Модель</th><td><%= product.model || '—' %></td></tr>
+        <tr><th>В наличии</th><td><%= product.stock %> шт.</td></tr>
+      </tbody>
+    </table>
+
+    <% if (product.description) { %>
+      <p><%= product.description %></p>
+    <% } %>
+
+    <form action="/cart/add" method="POST" class="mt-4">
+      <input type="hidden" name="product_id" value="<%= product.id %>">
+      <button type="submit" class="btn btn-dark btn-lg">В корзину</button>
+    </form>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

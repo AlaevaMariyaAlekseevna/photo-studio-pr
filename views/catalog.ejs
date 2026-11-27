@@ -2,6 +2,57 @@
 
 <h1 class="mb-4">Каталог услуг</h1>
 
+<!-- Панель фильтра и сортировки -->
+<form method="GET" action="/catalog" class="row g-2 mb-4 align-items-end">
+  <div class="col-md-4">
+    <label class="form-label">Категория</label>
+    <select name="category" class="form-select" onchange="this.form.submit()">
+      <option value="">Все категории</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c.value %>" <%= currentCategory === c.value ? 'selected' : '' %>>
+          <%= c.label %>
+        </option>
+      <% }); %>
+    </select>
+  </div>
 
+  <div class="col-md-4">
+    <label class="form-label">Сортировка</label>
+    <select name="sort" class="form-select" onchange="this.form.submit()">
+      <option value="new"   <%= currentSort === 'new'   ? 'selected' : '' %>>По новизне</option>
+      <option value="year"  <%= currentSort === 'year'  ? 'selected' : '' %>>По году производства</option>
+      <option value="name"  <%= currentSort === 'name'  ? 'selected' : '' %>>По наименованию</option>
+      <option value="price" <%= currentSort === 'price' ? 'selected' : '' %>>По цене</option>
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <a href="/catalog" class="btn btn-outline-secondary w-100">Сбросить</a>
+  </div>
+</form>
+
+<!-- Карточки -->
+<% if (!products.length) { %>
+  <div class="alert alert-info">Товаров по заданным условиям не найдено.</div>
+<% } else { %>
+  <div class="row g-4">
+    <% products.forEach(p => { %>
+      <div class="col-md-4">
+        <a href="/catalog/product/<%= p.id %>" class="text-decoration-none text-dark">
+          <div class="card h-100 product-card">
+            <img src="<%= p.image || '/img/no-image.png' %>"
+                 class="card-img-top" alt="<%= p.name %>"
+                 style="height: 220px; object-fit: contain; background:#f8f9fa;">
+            <div class="card-body">
+              <h5 class="card-title"><%= p.name %></h5>
+              <p class="mb-1 text-muted small"><%= p.category_label %></p>
+              <p class="fw-bold mb-0"><%= Number(p.price).toLocaleString('ru-RU') %> ₽</p>
+            </div>
+          </div>
+        </a>
+      </div>
+    <% }); %>
+  </div>
+<% } %>
 
 <%- include('partials/footer') %>

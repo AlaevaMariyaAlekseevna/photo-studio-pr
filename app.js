@@ -28,9 +28,22 @@ app.use((req, res, next) => {
   next();
 });
 
-const indexRouter = require('./routes/index');
-const authRouter = require('./routes/auth');
+const indexRouter  = require('./routes/index');
+const authRouter   = require('./routes/auth');
+const catalogRouter = require('./routes/catalog');
+
 app.use('/', indexRouter);
 app.use('/auth', authRouter);
+app.use('/catalog', catalogRouter);
+// 404
+app.use((req, res) => {
+  res.status(404).render('404', { title: 'Страница не найдена', page: '' });
+});
+
+// Ошибки БД и прочие
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).send('Внутренняя ошибка сервера');
+});
 
 app.listen(PORT, () => console.log(`Сервер: http://localhost:${PORT}`));
